@@ -1,15 +1,36 @@
-# Здоровье и урон в единицах (2 = сердце), интервалы в секундах.
+# Изменения применяются после перезапуска. Две единицы здоровья = одно сердце.
 health: 600
+# Базовый атрибут движения Minecraft, радиус поиска в блоках.
+speed: 0.23
+target-range: 40
+# Дополнительный опыт класса за убийство через RPGPlugin. 0 отключает бонус.
+rpg-xp: 500
+# Поправка ориентации отдельных моделей в градусах для ItemDisplay.
+model-yaw-offset: 180
+# Урон до учёта сложности и брони. Перезарядка и предупреждения в секундах.
 claw:
   damage: 14
   cooldown: 5
+  radius: 5
+  warning: 1.3
 wave:
   damage: 18
   cooldown: 12
+  radius: 10
+  warning: 1.8
 spirits:
   health: 8
   count: 4
   cooldown: 22
-# Команды консоли за победу последнему нанёсшему урон игроку.
+  # Скорость в блоках в секунду. Лечение в процентах от максимального здоровья.
+  speed: 1.44
+  heal-percent: 5
+  spawn-radius: 9
+rage:
+  threshold-percent: 30
+  speed-multiplier: 1.35
+  cooldown-multiplier: 0.6
+  warning-reduction: 0.4
+# Дополнительные команды консоли. Бонус rpg-xp отдельно дублировать не нужно.
 rewards:
   - give %player% minecraft:diamond 3

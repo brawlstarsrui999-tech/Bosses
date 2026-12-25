@@ -11,7 +11,11 @@ import static java.lang.Math.*;
 
 final class Rig {
     final Map<String,ItemDisplay> bones = new HashMap<>();
-    Rig(Location l){
+    // Vanilla ItemDisplay applies a local 180-degree Y rotation after the display transform.
+    // Compensate per mesh, leaving joint positions and attack direction in world space.
+    private final Quaternionf correction;
+    Rig(Location l,float offset){
+        correction=new Quaternionf().rotateY(offset);
         for(String key:"body head heart arma armb handa handb lega legb".split(" "))
             bones.put(key,display(l,key));
     }
@@ -51,7 +55,7 @@ final class Rig {
     void pose(String k, Joint j,float factor){
         ItemDisplay d=bones.get(k);
         d.setTransformation(new Transformation(new Vector3f(j.pos).mul(scale/8),j.rot,
-            new Vector3f(2*scale*factor),new Quaternionf()));
+            new Vector3f(2*scale*factor),new Quaternionf(correction)));
         d.setInterpolationDelay(0);
     }
     void animate(Location base,float yaw,int age,float step,float speed,float pain,float feed,

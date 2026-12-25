@@ -18,6 +18,9 @@ public final class SoulEater extends JavaPlugin implements Listener {
     final List<Fight> fights=new ArrayList<>();
     public void onEnable(){
         saveDefaultConfig();
+        // Merge missing keys from the bundled defaults into existing installations.
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         Bukkit.getPluginManager().registerEvents(this,this);
         Bukkit.getScheduler().runTaskTimer(this,()->{
             for(Fight f:List.copyOf(fights)){
@@ -73,6 +76,15 @@ public final class SoulEater extends JavaPlugin implements Listener {
             }
         }
     }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void rewardXp(EntityDeathEvent e){
+        if(fights.stream().noneMatch(f->f.mob.equals(e.getEntity())))return;
+        Player killer=e.getEntity().getKiller();
+        if(killer==null && e.getDamageSource().getCausingEntity() instanceof Player player)killer=player;
+        long xp=getConfig().getLong("rpg-xp");
+        if(killer==null||xp<=0||!Bukkit.getPluginManager().isPluginEnabled("RPGPlugin"))return;
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),"rpgplugin:rpg admin addxp "+killer.getName()+" "+xp);
+    }
     double number(String k,double min,double max){return clamp(getConfig().getDouble(k),min,max);}
     void prepare(Mob m,double hp,double scale){
         m.setInvisible(true);m.setSilent(true);m.setPersistent(false);
@@ -89,6 +101,15 @@ public final class SoulEater extends JavaPlugin implements Listener {
         final World world;
         final Rig rig;
         final double maxHp;
+        final double range=number("target-range",5,96);
+        final double clawRadius=number("claw.radius",2,16);
+        final double waveRadius=number("wave.radius",2,24);
+        final double spiritRadius=number("spirits.spawn-radius",2,24);
+        final double spiritStep=number("spirits.speed",.1,16)/20;
+        final double healing=number("spirits.heal-percent",0,100)/100;
+        final double threshold=number("rage.threshold-percent",0,100)/100;
+        final double rageSpeed=number("rage.speed-multiplier",.1,4);
+        final double rageCooldown=number("rage.cooldown-multiplier",.1,2);
         final BossBar bar=Bukkit.createBossBar("Пожиратель душ",BarColor.PURPLE,BarStyle.SOLID);
         final Map<Vex,ItemDisplay> souls=new HashMap<>();
         final Set<UUID> struck=new HashSet<>();
@@ -104,12 +125,12 @@ public final class SoulEater extends JavaPlugin implements Listener {
                 prepare(m,number("health",1,1024),2.12);
                 m.setInvulnerable(true);
                 m.addScoreboardTag("souleater_boss");
-                m.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(.23);
-                m.getAttribute(Attribute.FOLLOW_RANGE).setBaseValue(48);
+                m.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(number("speed",.01,1));
+                m.getAttribute(Attribute.FOLLOW_RANGE).setBaseValue(range);
             });
             maxHp=mob.getAttribute(Attribute.MAX_HEALTH).getValue();
             Bukkit.getMobGoals().removeAllGoals(mob);
-            rig=new Rig(l);
+            rig=new Rig(l,(float)toRadians(number("model-yaw-offset",-360,360)));
             animate();
             sound("entity.warden.emerge",.7f);
         }
@@ -119,13 +140,18 @@ public final class SoulEater extends JavaPlugin implements Listener {
         List<Player> targets(){
             return world.getPlayers().stream().filter(p->!p.isDead()&&
                 (p.getGameMode()==GameMode.SURVIVAL||p.getGameMode()==GameMode.ADVENTURE)
-                &&p.getLocation().distanceSquared(origin)<1600).toList();
+                &&p.getLocation().distanceSquared(origin)<range*range).toList();
         }
-        int cooldown(String key){return (int)(number(key+".cooldown",1,3600)*(rage?12:20));}
+        int cooldown(String key){return (int)(number(key+".cooldown",1,3600)*20*(rage?rageCooldown:1));}
         void start(Move next){
             move=next;
             mob.getPathfinder().stopPathfinding();
-            wind=(next==Move.WAVE?36:26)-(rage?8:0);
+            double warning=switch(next){
+                case CLAW->number("claw.warning",.5,10);
+                case WAVE->number("wave.warning",.5,10);
+                case SUMMON->1.3;
+            };
+            wind=max(10,(int)round(20*(warning-(rage?number("rage.warning-reduction",0,5):0))));
             impact=age+wind;
             center=origin.clone();
             String msg=switch(next){
@@ -151,7 +177,7 @@ public final class SoulEater extends JavaPlugin implements Listener {
                 Vector delta=p.getLocation().subtract(center).toVector();
                 double y=delta.getY(),d=delta.setY(0).length();
                 if(arc){
-                    if(abs(y)>3||d>5||delta.getX()*sin(yaw)+delta.getZ()*cos(yaw)<d*cos(1.2))continue;
+                    if(abs(y)>3||d>clawRadius||delta.getX()*sin(yaw)+delta.getZ()*cos(yaw)<d*cos(1.2))continue;
                 }else if(y>.78||y< -1.5||abs(d-radius)>.52||!struck.add(p.getUniqueId()))continue;
                 p.damage(number(arc?"claw.damage":"wave.damage",0,1000),mob);
                 if(d>.01)p.setVelocity(delta.multiply(.72/d).setY(.32));
@@ -160,15 +186,15 @@ public final class SoulEater extends JavaPlugin implements Listener {
         void action(List<Player> players){
             int left=impact-age;
             if(left>0&&age%4==0){
-                if(move==Move.CLAW){ring(5,true,false);ring(3,true,false);}
-                if(move==Move.WAVE){ring(10,false,false);ring(3.0*left/wind,false,false);}
-                if(move==Move.SUMMON)ring(9,false,false);
+                if(move==Move.CLAW){ring(clawRadius,true,false);ring(clawRadius*.6,true,false);}
+                if(move==Move.WAVE){ring(waveRadius,false,false);ring(3.0*left/wind,false,false);}
+                if(move==Move.SUMMON)ring(spiritRadius,false,false);
             }
             if(left==0)switch(move){
                 case CLAW->{
                     sound("entity.player.attack.sweep",.52f);
-                    for(int i=1;i<=5;i++)ring(i,true,true);
-                    hit(players,5,true);clawAt=age+cooldown("claw");
+                    for(int i=1;i<=5;i++)ring(i*clawRadius/5,true,true);
+                    hit(players,clawRadius,true);clawAt=age+cooldown("claw");
                 }
                 case WAVE->{
                     sound("entity.warden.sonic_boom",.65f);
@@ -183,7 +209,7 @@ public final class SoulEater extends JavaPlugin implements Listener {
             sound("entity.evoker.prepare_summon",.8f);
             for(int i=0;i<count;i++){
                 double a=2*PI*i/count;
-                Location l=origin.clone().add(9*sin(a),.85,9*cos(a));
+                Location l=origin.clone().add(spiritRadius*sin(a),.85,spiritRadius*cos(a));
                 Vex v=world.spawn(l,Vex.class,m->{
                     prepare(m,number("spirits.health",1,1024),1.55);
                     m.setAI(false);m.setGravity(false);m.addScoreboardTag("souleater_spirit");
@@ -198,12 +224,12 @@ public final class SoulEater extends JavaPlugin implements Listener {
                 Location l=v.getLocation();
                 Vector delta=origin.clone().add(0,1,0).subtract(l).toVector();
                 if(delta.length()<1.15){
-                    mob.setHealth(min(maxHp,mob.getHealth()+maxHp*.05));
+                    mob.setHealth(min(maxHp,mob.getHealth()+maxHp*healing));
                     feed=18;sound("block.respawn_anchor.set_spawn",1.5f);
                     world.spawnParticle(Particle.REVERSE_PORTAL,origin.clone().add(0,3,0),60,.65,.65,.65,.06);
                     v.remove();d.remove();return true;
                 }
-                l.add(delta.normalize().multiply(.072));
+                l.add(delta.normalize().multiply(spiritStep));
                 v.teleport(l);
                 l.add(0,.5+.13*sin(age*.2),0);l.setYaw(age*6);
                 d.teleport(l);
@@ -238,11 +264,11 @@ public final class SoulEater extends JavaPlugin implements Listener {
             origin=mob.getLocation();
             pain=max(0,pain-1);feed=max(0,feed-1);
             if(age%10==1){
-                var near=world.getNearbyPlayers(origin,48);
+                var near=world.getNearbyPlayers(origin,max(48,range));
                 for(Player p:bar.getPlayers())if(!near.contains(p))bar.removePlayer(p);
                 for(Player p:near)if(!bar.getPlayers().contains(p))bar.addPlayer(p);
             }
-            if(!rage&&mob.getHealth()<=maxHp*.30){
+            if(!rage&&mob.getHealth()<=maxHp*threshold){
                 rage=true;rig.rage();bar.setTitle("Пожиратель душ • ЯРОСТЬ");
                 sound("entity.warden.roar",1.2f);
                 summonAt=min(summonAt,age+cooldown("spirits"));
@@ -263,20 +289,20 @@ public final class SoulEater extends JavaPlugin implements Listener {
                     double distance=dir.length();
                     if(age>=rest&&wave==0){
                         if(age>=summonAt&&souls.isEmpty())start(Move.SUMMON);
-                        else if(age>=waveAt&&distance<10)start(Move.WAVE);
-                        else if(age>=clawAt&&distance<=4.4&&cos(turn)>.8)start(Move.CLAW);
+                        else if(age>=waveAt&&distance<waveRadius)start(Move.WAVE);
+                        else if(age>=clawAt&&distance<=clawRadius*.9&&cos(turn)>.8)start(Move.CLAW);
                     }
                     if(move==null&&age%6==0){
-                        if(distance>2.6)mob.getPathfinder().moveTo(target,rage?1.35:1);
+                        if(distance>min(2.6,clawRadius*.8))mob.getPathfinder().moveTo(target,rage?rageSpeed:1);
                         else mob.getPathfinder().stopPathfinding();
                     }
                 }
             }
             if(move!=null)action(players);
             if(wave>0){
-                double radius=wave*.4;
+                double radius=min(waveRadius,wave*.4);
                 ring(radius,false,true);hit(players,radius,false);
-                if(++wave>25)wave=0;
+                wave=radius>=waveRadius?0:wave+1;
             }
             if(age%2==0)animate();
             return true;
