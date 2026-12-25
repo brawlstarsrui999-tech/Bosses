@@ -1,0 +1,15 @@
+# Здоровье и урон в единицах (2 = сердце), интервалы в секундах.
+health: 600
+claw:
+  damage: 14
+  cooldown: 5
+wave:
+  damage: 18
+  cooldown: 12
+spirits:
+  health: 8
+  count: 4
+  cooldown: 22
+# Команды консоли за победу последнему нанёсшему урон игроку.
+rewards:
+  - give %player% minecraft:diamond 3

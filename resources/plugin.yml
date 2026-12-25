@@ -1,0 +1,11 @@
+name: SoulEater
+version: 1.0.0
+main: voidboss.SoulEater
+api-version: '1.21.11'
+commands:
+  souleater:
+    usage: /souleater spawn | remove
+    permission: souleater.admin
+permissions:
+  souleater.admin:
+    default: op
