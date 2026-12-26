@@ -5,8 +5,8 @@
 Скопируйте [SoulEater.jar](SoulEater.jar) в plugins при выключенном сервере. Нужны Java 21 и [общий ресурспак TwixRPG-Full](https://github.com/brawlstarsrui999-tech/Resurspack/tree/cutegpt). Для прямой загрузки сервером укажите в server.properties доступный игрокам адрес ZIP и его контрольную сумму. Пример для публичного репозитория с закреплённой версией архива
 
 ```properties
-resource-pack=https://raw.githubusercontent.com/brawlstarsrui999-tech/Resurspack/f49379a7dc08eff15ef73e1d99aca5d2dc55817f/TwixRPG-Full.zip
-resource-pack-sha1=88f3a6cac943764ad34d7630a66115f0b1e91861
+resource-pack=https://raw.githubusercontent.com/brawlstarsrui999-tech/Resurspack/25d5cfdf6b4a398bae0560eb9de2286ca191dcab/TwixRPG-Full.zip
+resource-pack-sha1=7ce35d8c088393def2f4ad3f43ff1f86aaf36d00
 ```
 
 Если архив размещён у вас, замените его и используйте свой URL. Перезапустите сервер и примите пак при входе. Без пака вместо модели будут видны предметы бумаги.
@@ -32,3 +32,7 @@ resource-pack-sha1=88f3a6cac943764ad34d7630a66115f0b1e91861
 ## Сборка
 
 В Bash с JDK 21 выполните `bash build.sh /путь/к/серверу/libraries` после первого запуска Paper 1.21.11. Генератор ресурсов находится в Resurspack/art/souleater.py. Для проверки в игре вызовите босса и выполните `/execute if entity @e[tag=souleater_part]`. При одном боссе до призыва духов должно быть 9 частей. Через три секунды после убийства обе проверки `/execute unless entity @e[tag=souleater_part] run say OK` и `/execute unless entity @e[tag=souleater_spirit] run say OK` должны вывести OK.
+
+## Другие боссы
+
+[Страж Эклипса](eclipse/README.md) устанавливается отдельно и использует тот же общий ресурспак.

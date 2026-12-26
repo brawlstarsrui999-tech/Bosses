@@ -1,0 +1,31 @@
+# Перезапустите сервер после изменения. 2 HP = одно сердце.
+health: 900
+speed: 0.24
+target-range: 36
+model-yaw-offset: 180
+# Опыт выбранного класса в рамках дневного лимита RPGPlugin.
+rpg-xp: 900
+rewards:
+  - give %player% minecraft:diamond 5
+# Время в секундах, расстояние в блоках.
+blade:
+  damage: 15
+  radius: 5
+  cooldown: 5
+  warning: 1.2
+leap:
+  damage: 20
+  radius: 4.5
+  range: 14
+  cooldown: 12
+  warning: 1.5
+slash:
+  damage: 16
+  range: 21
+  width: 5
+  cooldown: 9
+  warning: 1.35
+rage:
+  threshold-percent: 30
+  speed-multiplier: 1.45
+  cooldown-multiplier: 0.60

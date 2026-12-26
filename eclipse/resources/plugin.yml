@@ -1,0 +1,12 @@
+name: Eclipse
+version: 1.0.0
+main: twix.eclipse.Eclipse
+api-version: '1.21.11'
+softdepend: [RPGPlugin]
+commands:
+  eclipse:
+    usage: /eclipse spawn | remove
+    permission: eclipse.admin
+permissions:
+  eclipse.admin:
+    default: op
