@@ -1,0 +1,64 @@
+# Расстояния в блоках, время в тиках (20 = секунда), доли от 0 до 1.
+model-scale: 1.0
+max-hp: 4200
+resistance: 0.15
+arena: 36
+bar: '&5Глубинный Ужас &d✦ {phase} &f{hp} / {max}'
+phase2: 0.60
+phase3: 0.25
+vulnerability: 0.25
+# скорость в блоках за тик и множитель перезарядки
+phases:
+  1: {speed: 0.16, cooldown: 1.0}
+  2: {speed: 0.23, cooldown: 0.73}
+  3: {speed: 0.32, cooldown: 0.48}
+climb-speed: 0.32
+spawn-ticks: 70
+transition: 28
+death-ticks: 56
+bite: {damage: 9, radius: 4.7, delay: 13, cooldown: 52}
+rift: {damage: 14, radius: 19, delay: 28, duration: 40, interval: 18, waves: 2, jump: 0.66, cooldown: 205}
+scream: {damage: 22, radius: 36, delay: 60, cooldown: 320}
+hunt: {damage: 16, radius: 36, duration: 160, memory: 33, speed: 1.6, cooldown: 375}
+curse: {damage: 13, radius: 2.1, delay: 40, duration: 21, cooldown: 230}
+finish: {duration: 50, heal: 0.30}
+rest: 45
+rewards:
+  coins: 50
+  money: {'3': 10000, '4': 7500, '5': 5000}
+messages:
+  name: "&5Глубинный Ужас"
+  spawn: '&5&lГлубинный Ужас &fвосстал! &d{world} &7• &f{x} {y} {z}'
+  removed: '&7Глубинный Ужас удалён.'
+  missing: '&cНет активного босса.'
+  exists: '&cБосс уже на арене.'
+  invalid: '&cПроверьте мир, координаты и сложность.'
+  phase: '&5Фаза {phase} &d✦ {state}'
+  climb: 'Лапы цепляются за стены'
+  broken: 'Панцирь лопнул! Бейте в ядро!'
+  rift: '&bРаскол глубин &f• Перепрыгните волны!'
+  scream: '&5Крик бездны &f• Укройтесь за блоками!'
+  hunt: '&3Охота вслепую &f• Присядьте и замрите!'
+  curse: '&dПроклятие глубин &f• Выйдите из круга!'
+  bite: '&cУкус!'
+  finish: '&4Пожирание жизни'
+  victory: '&5&lГлубинный Ужас повержен! &dУрон по боссу'
+  rank: '&d#{place} &f{name} &7— &b{damage}'
+  winner: '&6{name} &eпобеждает! Скалковый арбалет вручит администратор.'
+# ключ ресурса, громкость, тон
+sounds:
+  spawn: [twixdeep:rise, 3, 0.85]
+  step: [minecraft:entity.warden.step, 1.2, 0.73]
+  idle: [twixdeep:breath, 2, 0.82]
+  hunt: [twixdeep:breath, 3, 1.16]
+  rift: [minecraft:block.sculk_shrieker.shriek, 2, 0.68]
+  impact: [minecraft:entity.generic.explode, 2.6, 0.64]
+  scream: [minecraft:entity.warden.sonic_charge, 3, 0.76]
+  blast: [twixdeep:roar, 3, 0.78]
+  curse: [minecraft:block.sculk_catalyst.bloom, 2, 0.67]
+  spike: [minecraft:block.pointed_dripstone.land, 2, 0.6]
+  bite: [minecraft:entity.ravager.bite, 1.8, 0.64]
+  finish: [twixdeep:breath, 2.6, 0.69]
+  tear: [minecraft:entity.zombie.break_wooden_door, 2, 0.84]
+  phase: [twixdeep:roar, 2.5, 1.17]
+  death: [twixdeep:rise, 3, 0.56]

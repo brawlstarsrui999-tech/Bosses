@@ -1,0 +1,12 @@
+name: DeepHorror
+main: twix.deep.DeepHorror
+version: 1.0.0
+api-version: '1.21.11'
+softdepend: [PlayerPoints, Vault, Essentials]
+commands:
+  deephorror:
+    permission: deephorror.admin
+    usage: /deephorror spawn <world> <x> <y> <z> | remove
+permissions:
+  deephorror.admin:
+    default: op
