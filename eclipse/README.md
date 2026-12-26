@@ -7,8 +7,8 @@
 В server.properties укажите общий пак и перезапустите сервер.
 
 ```properties
-resource-pack=https://raw.githubusercontent.com/brawlstarsrui999-tech/Resurspack/25d5cfdf6b4a398bae0560eb9de2286ca191dcab/TwixRPG-Full.zip
-resource-pack-sha1=7ce35d8c088393def2f4ad3f43ff1f86aaf36d00
+resource-pack=https://raw.githubusercontent.com/brawlstarsrui999-tech/Resurspack/03064205243d87ee3408120ab43f457b14c967f3/TwixRPG-Full.zip
+resource-pack-sha1=819b7309b79a9639840521db1722493f6cd73022
 ```
 
 Оператор или игрок с eclipse.admin вызывает босса через `/eclipse spawn` на расстоянии пяти блоков перед собой. Выберите ровную открытую арену с запасом высоты 10 блоков для прыжков. Нужна сложность выше мирной. Команда `/eclipse remove` удаляет всех Стражей без награды. Бои не сохраняются после остановки сервера.

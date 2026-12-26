@@ -5,8 +5,8 @@
 Скопируйте [SoulEater.jar](SoulEater.jar) в plugins при выключенном сервере. Нужны Java 21 и [общий ресурспак TwixRPG-Full](https://github.com/brawlstarsrui999-tech/Resurspack/tree/cutegpt). Для прямой загрузки сервером укажите в server.properties доступный игрокам адрес ZIP и его контрольную сумму. Пример для публичного репозитория с закреплённой версией архива
 
 ```properties
-resource-pack=https://raw.githubusercontent.com/brawlstarsrui999-tech/Resurspack/25d5cfdf6b4a398bae0560eb9de2286ca191dcab/TwixRPG-Full.zip
-resource-pack-sha1=7ce35d8c088393def2f4ad3f43ff1f86aaf36d00
+resource-pack=https://raw.githubusercontent.com/brawlstarsrui999-tech/Resurspack/03064205243d87ee3408120ab43f457b14c967f3/TwixRPG-Full.zip
+resource-pack-sha1=819b7309b79a9639840521db1722493f6cd73022
 ```
 
 Если архив размещён у вас, замените его и используйте свой URL. Перезапустите сервер и примите пак при входе. Без пака вместо модели будут видны предметы бумаги.
@@ -36,3 +36,5 @@ resource-pack-sha1=7ce35d8c088393def2f4ad3f43ff1f86aaf36d00
 ## Другие боссы
 
 [Страж Эклипса](eclipse/README.md) устанавливается отдельно и использует тот же общий ресурспак.
+
+[Махорага](mahoraga/README.md) — отдельный плагин с ритуалом, адаптацией и собственными звуками.

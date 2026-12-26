@@ -1,0 +1,12 @@
+name: Mahoraga
+version: 1.0.0
+main: twix.mahoraga.Mahoraga
+api-version: '1.21.11'
+softdepend: [RPGPlugin]
+commands:
+  mahoraga:
+    usage: /mahoraga spawn | remove
+    permission: mahoraga.admin
+permissions:
+  mahoraga.admin:
+    default: op
